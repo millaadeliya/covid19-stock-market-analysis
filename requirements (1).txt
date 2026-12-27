@@ -1,0 +1,7 @@
+streamlit>=1.50
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+statsmodels>=0.14.5
+plotly>=5.20
+openpyxl>=3.1
