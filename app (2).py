@@ -17,9 +17,9 @@ warnings.filterwarnings("ignore")
 st.set_page_config(page_title="ARIMA intervensi harga saham", page_icon="📉", layout="wide")
 
 # ---------- Palet warna kalem & kontras tinggi ----------
-BIRU   = "#1d4ed8"   # biru utama
+BIRU   = "#1d4ed8"
 BIRU_M = "#2563eb"
-ORANYE = "#d97706"   # amber gelap (kontras di latar putih)
+ORANYE = "#d97706"
 ABU    = "#64748b"
 TEAL   = "#0f766e"
 HIJAU  = "#15803d"
@@ -35,45 +35,47 @@ MIN_PRA = 24
 
 WARNA_PERIODE = {"Pra-pandemi": TEAL, "Pandemi": MERAH, "Pascapandemi": HIJAU}
 
-# ---------- CSS: paksa tema terang & teks selalu terbaca ----------
+# ---------- CSS: tema terang konsisten + proteksi kontras ----------
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Inter', system-ui, sans-serif; }
 
-    /* Latar utama terang, teks global gelap */
-    .stApp {
-        background: #f3f5f8 !important;
-        color: #0f172a !important;
-    }
-    .stApp p, .stApp span, .stApp label, .stApp li, .stApp div[data-testid="stMarkdownContainer"] {
-        color: #1e293b;
-    }
-    h1, h2, h3, h4 { color: #0f172a !important; }
+    /* Latar utama terang */
+    .stApp { background-color: #f4f6f9 !important; }
 
-    /* Sidebar terang, teks gelap */
-    section[data-testid="stSidebar"] {
-        background: #ffffff !important;
-        border-right: 1px solid #cbd5e1;
+    /* Bar atas Streamlit ikut terang */
+    header[data-testid="stHeader"] {
+        background: #f4f6f9 !important;
+        background-color: #f4f6f9 !important;
     }
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3 { color: #0f172a !important; }
-    section[data-testid="stSidebar"] label,
+    header[data-testid="stHeader"] * { color: #1e293b !important; }
+    header[data-testid="stHeader"] svg { fill: #1e293b !important; }
+
+    /* Sidebar terang */
+    section[data-testid="stSidebar"] {
+        background-color: #ffffff !important;
+        border-right: 1px solid #cbd5e1 !important;
+    }
+
+    /* Teks umum terbaca gelap */
+    .stApp p, .stApp span, .stApp label, .stApp li { color: #1e293b !important; }
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] div { color: #1e293b !important; }
-    section[data-testid="stSidebar"] .stCaption,
-    section[data-testid="stSidebar"] small { color: #475569 !important; }
 
-    /* Input / selectbox / radio di sidebar & utama */
-    div[data-baseweb="select"] * { color: #0f172a !important; }
-    div[data-baseweb="select"] > div {
-        background-color: #f8fafc !important;
-        border-color: #94a3b8 !important;
+    /* Proteksi khusus banner: semua elemen di dalamnya WAJIB putih */
+    .stApp .hero-banner,
+    .stApp .hero-banner * {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
     }
-    div[data-baseweb="popover"] * { color: #0f172a !important; background-color: #ffffff; }
-    div[data-testid="stRadio"] label { color: #1e293b !important; }
+    .stApp .hero-banner .hero-sub,
+    .stApp .hero-banner .hero-sub * {
+        color: #dbeafe !important;
+        -webkit-text-fill-color: #dbeafe !important;
+    }
 
     /* Subjudul tab */
     [data-testid="stMarkdownContainer"] h3 {
@@ -83,8 +85,37 @@ st.markdown("""
         border-left: 4px solid #2563eb;
         padding-left: 10px;
     }
+    [data-testid="stMarkdownContainer"] h2 {
+        color: #0f172a !important;
+    }
 
-    /* Tabs: teks gelap, tab aktif biru tegas */
+    /* Selectbox / dropdown dipaksa terang */
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] > div > div {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div {
+        color: #0f172a !important;
+    }
+    div[data-baseweb="select"] svg { fill: #334155 !important; }
+
+    div[data-baseweb="popover"] ul,
+    div[data-baseweb="popover"] li {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    div[data-baseweb="popover"] li:hover { background-color: #eff6ff !important; }
+
+    /* Radio & checkbox */
+    [data-testid="stRadio"] label,
+    [data-testid="stRadio"] label p,
+    [data-testid="stCheckbox"] label p { color: #1e293b !important; }
+
+    /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 4px;
         border-bottom: 2px solid #cbd5e1;
@@ -113,16 +144,30 @@ st.markdown("""
         font-weight: 600;
         border-radius: 8px;
     }
-    .stDownloadButton button p { color: #ffffff !important; }
+    .stDownloadButton button p {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
     .stDownloadButton button:hover { background: #1e40af !important; }
 
-    /* Dataframe & expander tetap jelas */
-    [data-testid="stDataFrame"] { border-radius: 8px; border: 1px solid #cbd5e1; }
-    details { background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 8px; }
-    summary p { color: #0f172a !important; font-weight: 600; }
-
-    /* Info / warning / error box terbaca */
+    /* Dataframe, expander, alert */
+    [data-testid="stDataFrame"] {
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff !important;
+    }
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    [data-testid="stExpander"] summary p { color: #0f172a !important; font-weight: 600; }
     div[data-testid="stAlert"] * { color: #0f172a !important; }
+    div[data-testid="stAlert"] {
+        background-color: #eff6ff !important;
+        border: 1px solid #bfdbfe !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -147,16 +192,15 @@ def nama_bulan(d):
     return f"{BULAN[d.month - 1]} {d.year}"
 
 
-# ---------- Komponen UI kalem & terbaca ----------
+def kapital(teks):
+    return teks[0].upper() + teks[1:] if teks else teks
+
+
+# ---------- Komponen UI ----------
 def kartu(col, judul, nilai, sub, warna, kosong=False):
-    if kosong:
-        border = "#cbd5e1"
-        ncolor = "#94a3b8"
-        bg = "#f8fafc"
-    else:
-        border = warna
-        ncolor = TEXT
-        bg = "#ffffff"
+    border = "#cbd5e1" if kosong else warna
+    ncolor = "#94a3b8" if kosong else TEXT
+    bg = "#f8fafc" if kosong else "#ffffff"
     col.markdown(f"""
     <div style="background:{bg}; border:1px solid #e2e8f0; border-top:4px solid {border};
                 border-radius:10px; padding:14px 16px; height:100%;
@@ -170,8 +214,8 @@ def kartu(col, judul, nilai, sub, warna, kosong=False):
 
 def info_box(html, warna=BIRU_M, ikon="ℹ️"):
     st.markdown(f"""
-    <div style="background:#ffffff; border-left:4px solid {warna}; border:1px solid #e2e8f0;
-                border-left-width:4px; border-radius:8px; padding:11px 15px; margin:10px 0;
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {warna};
+                border-radius:8px; padding:11px 15px; margin:10px 0;
                 color:#1e293b; font-size:.92rem; line-height:1.5;">
         <span style="margin-right:6px;">{ikon}</span>{html}
     </div>""", unsafe_allow_html=True)
@@ -340,7 +384,7 @@ def model_dasar(pra):
     return pd.DataFrame(uji), pd.DataFrame(ordo)
 
 
-# ---------- Tema chart: putih bersih, teks gelap ----------
+# ---------- Tema chart ----------
 def tata(fig, tinggi=380, y=None):
     fig.update_layout(
         template="plotly_white",
@@ -443,17 +487,17 @@ def cari(bulan):
     return kode.index(bulan) + 1 if bulan in kode else None
 
 
-# ---------- Header profesional (tidak lebay) ----------
+# ---------- Header profesional (div, bukan h1 agar tidak tertimpa CSS global) ----------
 st.markdown(f"""
-<div style="background: linear-gradient(135deg, #0f2942 0%, #1e40af 100%);
+<div class="hero-banner" style="background: linear-gradient(135deg, #0f2942 0%, #1e40af 100%);
             padding: 20px 26px; border-radius: 12px; margin-bottom: 14px;">
-    <div style="color: #bfdbfe; font-size: .76rem; font-weight: 700; letter-spacing: 1.5px;">
+    <div class="hero-sub" style="font-size: .76rem; font-weight: 700; letter-spacing: 1.5px;">
         ANALISIS DERET WAKTU · ARIMA INTERVENSI
     </div>
-    <h1 style="color: #ffffff !important; margin: 6px 0 4px 0; font-size: 1.75rem; font-weight: 800;">
+    <div style="font-size: 1.75rem; font-weight: 800; margin: 6px 0 4px 0; line-height: 1.25;">
         Dampak COVID-19 pada Harga Saham {saham}
-    </h1>
-    <div style="color: #e2e8f0; font-size: .90rem;">
+    </div>
+    <div class="hero-sub" style="font-size: .90rem;">
         {n} harga penutupan bulanan &nbsp;·&nbsp; {label[0]} sampai {label[-1]}
     </div>
 </div>
@@ -523,34 +567,35 @@ ramal, resid, ak_s, ak_r = ramalkan(y, nc, kandidat[pakai], ordo)
 best = model.iloc[pakai]
 
 
-# ---------- Ringkasan sederhana untuk pembaca umum ----------
+# ---------- Ringkasan sederhana ----------
 def label_akurasi(mape):
     if mape < 5:   return "sangat akurat"
     if mape < 10:  return "akurat"
     if mape < 20:  return "cukup akurat"
     return "kurang akurat (perlu hati-hati)"
 
-kalimat_int = []
+
+poin_int = []
 for i in range(len(kandidat[pakai])):
     j, w = kandidat[pakai][i]
     nilai, p = best[f"w{i}"], best[f"p{i}"]
-    jenis = "penurunan permanen (step)" if j == "Step" else "guncangan sesaat (pulse)"
+    jenis = "Penurunan permanen (step)" if j == "Step" else "Guncangan sesaat (pulse)"
     persen = 100 * nilai / y[w - 2]
     sig = "signifikan secara statistik" if (not pd.isna(p) and p < 0.05) else "belum cukup bukti (tidak signifikan)"
-    kalimat_int.append(f"{jenis} pada {label[w-1]}: sekitar <b>{rp(nilai)}</b> ({angka(persen,1)}% dari bulan sebelumnya), {sig}.")
+    poin_int.append(f"• {jenis} pada {label[w-1]}: sekitar <b>{rp(nilai)}</b> ({angka(persen,1)}% dari bulan sebelumnya), {sig}.")
 
-if not kalimat_int:
-    kalimat_int.append("Model terpilih tidak memakai variabel intervensi (hanya pola dasar ARIMA).")
+if not poin_int:
+    poin_int.append("• Model terpilih tidak memakai variabel intervensi (hanya pola dasar ARIMA).")
+poin_int.append(f"• Tingkat akurasi ramalan keluar-sampel: <b>{angka(ak_s['MAPE'], 2)}%</b> ({label_akurasi(ak_s['MAPE'])}).")
 
 st.markdown(f"""
 <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:5px solid #1d4ed8;
             border-radius:10px; padding:14px 18px; margin:12px 0;">
-    <div style="font-size:.82rem; font-weight:800; color:#1e3a8a; letter-spacing:.5px; margin-bottom:6px;">
+    <div style="font-size:.82rem; font-weight:800; color:#1e3a8a; letter-spacing:.5px; margin-bottom:8px;">
         RINGKASAN SINGKAT (BAHASA SEDERHANA)
     </div>
-    <div style="font-size:.92rem; color:#1e293b; line-height:1.55;">
-        {'<br>'.join(kalimat_int)}<br>
-        Tingkat akurasi ramalan keluar-sampel: <b>{angka(ak_s['MAPE'], 2)}%</b> ({label_akurasi(ak_s['MAPE'])}).
+    <div style="font-size:.93rem; color:#1e293b; line-height:1.65;">
+        {'<br>'.join(poin_int)}
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -590,9 +635,9 @@ with tab1:
     fig = go.Figure()
     for nama_p, g in df.groupby("Periode", sort=False):
         fig.add_vrect(x0=g.Date.iloc[0], x1=g.Date.iloc[-1],
-                      fillcolor=WARNA_PERIODE[nama_p], opacity=0.07, line_width=0)
+                      fillcolor=WARNA_PERIODE[nama_p], opacity=0.045, line_width=0)
     fig.add_vrect(x0=df.Date[ts - 1], x1=df.Date[akhir - 1],
-                  fillcolor=MERAH, opacity=0.10, line_width=0,
+                  fillcolor=MERAH, opacity=0.08, line_width=0,
                   annotation_text="Masa pandemi", annotation_position="top left",
                   annotation_font_color=MERAH, annotation_font_size=11)
     fig.add_scatter(x=df.Date, y=df.Close, name="Harga penutupan",
@@ -609,7 +654,7 @@ with tab1:
     a, b = st.columns(2)
     with a:
         st.subheader("Perubahan harga awal pandemi")
-        st.caption("Batang menunjukkan selisih rupiah antar bulan. Batang oranye melewati 2σ, merah melewati 3σ (perubahan luar biasa).")
+        st.caption("Batang menunjukkan selisih rupiah antar bulan. Batang oranye melewati 2σ, merah melewati 3σ.")
         d = df.iloc[ts - 1 : ts + 13]
         warna_bar = []
         for v in d.Selisih:
@@ -644,7 +689,7 @@ with tab0:
     st.dataframe(uji_pra, hide_index=True, width="stretch")
 
     st.subheader("Kandidat model ARIMA")
-    st.caption("AIC/BIC lebih kecil = model lebih baik. Ljung–Box p > 0,05 berarti sisaan (residual) sudah acak/bersih.")
+    st.caption("AIC/BIC lebih kecil = model lebih baik. Ljung–Box p > 0,05 berarti sisaan sudah acak/bersih.")
     st.dataframe(pd.DataFrame({
         "Model": ordo_pra.o.map(nama_ordo),
         "Parameter": ordo_pra.par,
@@ -675,7 +720,7 @@ with tab2:
     a, b = st.columns(2)
     with a:
         st.subheader("ACF residual")
-        st.caption("Batang yang melewati garis putus-putus merah menandakan masih ada pola tersisa yang belum tertangkap model.")
+        st.caption("Batang yang melewati garis putus-putus merah menandakan masih ada pola tersisa.")
         nlag = min(24, len(resid) // 2)
         batas = 1.96 / np.sqrt(len(resid))
         fig = go.Figure(go.Bar(x=list(range(1, nlag + 1)),
